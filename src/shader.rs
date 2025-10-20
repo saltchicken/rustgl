@@ -67,6 +67,13 @@ impl VertexFragmentProgram {
             gl::UseProgram(self.id);
         }
     }
+    pub fn set_vec2(&self, name: &str, v1: f32, v2: f32) {
+        let c_name = CString::new(name).unwrap();
+        unsafe {
+            let location = gl::GetUniformLocation(self.id, c_name.as_ptr());
+            gl::Uniform2f(location, v1, v2);
+        }
+    }
 }
 
 /// The Drop trait automatically cleans up the OpenGL program when the ShaderProgram struct goes out of scope.
