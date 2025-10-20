@@ -1,11 +1,13 @@
 extern crate gl;
 extern crate glfw;
 
+mod geometry;
 mod shader;
 mod vertex_array;
 
 use glfw::{Action, Context, Key};
 
+use geometry::RECTANGLE_VERTICES;
 use shader::VertexFragmentProgram;
 use vertex_array::VertexArray;
 
@@ -35,20 +37,7 @@ fn main() {
     let shader_program =
         VertexFragmentProgram::from_files("shaders/shader.vert", "shaders/shader.frag").unwrap();
 
-    // The vertex data and buffer setup remain the same for now.
-    // This part could be your next refactoring target!
-    let vertices: [f32; 18] = [
-        // First triangle
-        -1.0, -1.0, 0.0, // Bottom-left
-        1.0, -1.0, 0.0, // Bottom-right
-        1.0, 1.0, 0.0, // Top-right
-        // Second triangle
-        1.0, 1.0, 0.0, // Top-right
-        -1.0, 1.0, 0.0, // Top-left
-        -1.0, -1.0, 0.0, // Bottom-left
-    ];
-
-    let vertex_array = VertexArray::new(&vertices);
+    let vertex_array = VertexArray::new(&RECTANGLE_VERTICES);
 
     shader_program.use_program();
 
@@ -72,7 +61,7 @@ fn main() {
 
         vertex_array.bind();
         unsafe {
-            gl::DrawArrays(gl::TRIANGLES, 0, 6);
+            gl::DrawArrays(gl::TRIANGLES, 0, vertex_array.vertex_count());
         }
 
         window.swap_buffers();

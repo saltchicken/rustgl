@@ -1,11 +1,10 @@
-// ‼️ New module to handle Vertex Array Object (VAO) and Vertex Buffer Object (VBO) logic.
 use std::os::raw::c_void;
 use std::ptr;
 
-/// A struct to safely manage an OpenGL Vertex Array Object and its associated buffers.
 pub struct VertexArray {
     vao_id: u32,
     vbo_id: u32,
+    vertex_count: i32,
 }
 
 impl VertexArray {
@@ -13,6 +12,8 @@ impl VertexArray {
     pub fn new(vertices: &[f32]) -> Self {
         let mut vao: u32 = 0;
         let mut vbo: u32 = 0;
+
+        let count = (vertices.len() / 3) as i32;
 
         unsafe {
             // Generate the VAO and VBO
@@ -52,6 +53,7 @@ impl VertexArray {
         VertexArray {
             vao_id: vao,
             vbo_id: vbo,
+            vertex_count: count,
         }
     }
 
@@ -63,11 +65,15 @@ impl VertexArray {
     }
 
     /// Unbinds the Vertex Array.
-    #[allow(dead_code)] // ‼️ Allow dead code for now, as unbind is good practice but not strictly needed in this app's loop.
+    #[allow(dead_code)]
     pub fn unbind(&self) {
         unsafe {
             gl::BindVertexArray(0);
         }
+    }
+
+    pub fn vertex_count(&self) -> i32 {
+        self.vertex_count
     }
 }
 
