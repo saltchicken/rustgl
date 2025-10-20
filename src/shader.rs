@@ -1,4 +1,4 @@
-use std::ffi::CString;
+use std::ffi::{CStr, CString};
 use std::ptr;
 
 /// A struct to safely manage an OpenGL shader program.
@@ -28,11 +28,15 @@ impl VertexFragmentProgram {
         if success != gl::TRUE as i32 {
             let mut len = 0;
             unsafe { gl::GetProgramiv(id, gl::INFO_LOG_LENGTH, &mut len) };
-            let error = create_whitespace_cstring_with_len(len as usize);
+            let mut buffer: Vec<u8> = vec![0; len as usize];
             unsafe {
-                gl::GetProgramInfoLog(id, len, ptr::null_mut(), error.as_ptr() as *mut i8);
+                gl::GetProgramInfoLog(id, len, ptr::null_mut(), buffer.as_mut_ptr() as *mut i8);
             }
-            return Err(error.to_string_lossy().into_owned());
+
+            let error_message = unsafe { CStr::from_ptr(buffer.as_ptr() as *const i8) }
+                .to_string_lossy()
+                .into_owned();
+            return Err(error_message);
         }
 
         // The individual shaders are no longer needed after linking
@@ -79,19 +83,17 @@ fn compile_shader(source: &str, kind: gl::types::GLenum) -> Result<u32, String> 
     if success != gl::TRUE as i32 {
         let mut len = 0;
         unsafe { gl::GetShaderiv(id, gl::INFO_LOG_LENGTH, &mut len) };
-        let error = create_whitespace_cstring_with_len(len as usize);
+        let mut buffer: Vec<u8> = vec![0; len as usize];
+
         unsafe {
-            gl::GetShaderInfoLog(id, len, ptr::null_mut(), error.as_ptr() as *mut i8);
+            gl::GetShaderInfoLog(id, len, ptr::null_mut(), buffer.as_mut_ptr() as *mut i8);
         }
-        return Err(error.to_string_lossy().into_owned());
+
+        let error_message = unsafe { CStr::from_ptr(buffer.as_ptr() as *const i8) }
+            .to_string_lossy()
+            .into_owned();
+        return Err(error_message);
     }
 
     Ok(id)
-}
-
-/// Helper function to create a CString for reading OpenGL info logs.
-fn create_whitespace_cstring_with_len(len: usize) -> CString {
-    let mut buffer: Vec<u8> = Vec::with_capacity(len + 1);
-    buffer.extend([b' '].iter().cycle().take(len));
-    unsafe { CString::from_vec_unchecked(buffer) }
 }
