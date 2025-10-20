@@ -1,12 +1,25 @@
 use std::ffi::{CStr, CString};
 use std::ptr;
 
+use std::fs;
+use std::path::Path;
+
 /// A struct to safely manage an OpenGL shader program.
 pub struct VertexFragmentProgram {
     id: u32,
 }
 
 impl VertexFragmentProgram {
+    pub fn from_files<P: AsRef<Path>>(vertex_path: P, fragment_path: P) -> Result<Self, String> {
+        // Read the file contents into strings.
+        let vertex_source = fs::read_to_string(vertex_path)
+            .map_err(|e| format!("Failed to read vertex shader file: {}", e))?;
+        let fragment_source = fs::read_to_string(fragment_path)
+            .map_err(|e| format!("Failed to read fragment shader file: {}", e))?;
+
+        // Call the original constructor with the source code we just read.
+        Self::new(&vertex_source, &fragment_source)
+    }
     /// Creates a new shader program from vertex and fragment shader source code.
     pub fn new(vertex_source: &str, fragment_source: &str) -> Result<Self, String> {
         let vertex_shader = compile_shader(vertex_source, gl::VERTEX_SHADER)?;

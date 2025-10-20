@@ -9,22 +9,6 @@ use std::ptr;
 
 use shader::VertexFragmentProgram;
 
-// ‼️ The shader sources remain here for now. A good next step would be to load them from files!
-const VERTEX_SHADER_SOURCE: &str = r#"
-    #version 330 core
-    layout (location = 0) in vec3 aPos;
-    void main() {
-        gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
-    }
-"#;
-const FRAGMENT_SHADER_SOURCE: &str = r#"
-    #version 330 core
-    out vec4 FragColor;
-    void main() {
-        FragColor = vec4(1.0, 0.5, 0.2, 1.0); // An orange color
-    }
-"#;
-
 fn main() {
     let mut glfw = glfw::init(glfw::fail_on_errors).unwrap();
     glfw.window_hint(glfw::WindowHint::ContextVersion(3, 3));
@@ -50,7 +34,7 @@ fn main() {
     // ‼️ Create the shader program using our new, clean interface.
     // The complex compilation and linking logic is now neatly encapsulated.
     let shader_program =
-        VertexFragmentProgram::new(VERTEX_SHADER_SOURCE, FRAGMENT_SHADER_SOURCE).unwrap();
+        VertexFragmentProgram::from_files("shaders/shader.vert", "shaders/shader.frag").unwrap();
 
     // The vertex data and buffer setup remain the same for now.
     // This part could be your next refactoring target!
